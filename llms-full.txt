@@ -1,0 +1,37 @@
+# blood-sandbox technical context
+
+Blood capability-path validation examples
+
+Status: local candidate.
+Verification: blood check && blood test && blood lint
+
+Scope: String checks only; no symlink or kernel isolation. Use OS sandboxing for untrusted code.
+
+namespace blood_sandbox
+
+/// Lexical guard only: not filesystem confinement or OS isolation.
+pub fn is_safe_relative(path: str) -> bool {
+    if path.is_empty() || path.starts_with("/") || path.contains("\\") || path.contains(":") {
+        return false
+    }
+    for part in path.split("/") {
+        if part.is_empty() || part == "." || part == ".." { return false }
+    }
+    true
+}
+
+test "accepts plain relative paths" {
+    assert is_safe_relative("data/config.json")
+    assert is_safe_relative("notes..txt")
+}
+
+test "rejects escapes and ambiguous segments" {
+    assert !is_safe_relative("")
+    assert !is_safe_relative("../secret")
+    assert !is_safe_relative("a/../../b")
+    assert !is_safe_relative("/etc/passwd")
+    assert !is_safe_relative("C:/x")
+    assert !is_safe_relative("a//b")
+    assert !is_safe_relative("./file")
+    assert !is_safe_relative("a\\b")
+}

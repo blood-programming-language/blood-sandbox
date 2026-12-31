@@ -1,0 +1,6 @@
+namespace blood_sandbox
+
+/// Demonstration of the published validation API.
+pub fn main() -> u8 {
+    if is_safe_relative("data/config.json") && allowed_endpoint("api.example.com", 443, "api.example.com", 443) { 0 } else { 1 }
+}

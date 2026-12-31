@@ -1,37 +1,56 @@
-# blood-sandbox technical context
+# blood-sandbox — Blood lexical filesystem and DNS endpoint capability policy helpers
 
-Blood capability-path validation examples
+**Blood lexical filesystem and DNS endpoint capability policy helpers.** Independent community project maintained by [@CodesbyFebin](https://github.com/CodesbyFebin). Part of the [Blood Programming Language organization](https://github.com/blood-programming-language), not an official upstream project.
 
-Status: local candidate.
-Verification: blood check && blood test && blood lint
+Status: experimental community project; Blood compiler 0.0.28. This v0.2.1 change is a review candidate until merged and CI passes.
 
-Scope: String checks only; no symlink or kernel isolation. Use OS sandboxing for untrusted code.
+## Verify
 
-namespace blood_sandbox
+```sh
+blood check && blood test && blood lint && blood build
+```
 
-/// Lexical guard only: not filesystem confinement or OS isolation.
-pub fn is_safe_relative(path: str) -> bool {
-    if path.is_empty() || path.starts_with("/") || path.contains("\\") || path.contains(":") {
-        return false
-    }
-    for part in path.split("/") {
-        if part.is_empty() || part == "." || part == ".." { return false }
-    }
-    true
+
+
+## When to use
+
+| Question | Answer |
+|---|---|
+| What does this project do? | Blood lexical filesystem and DNS endpoint capability policy helpers. |
+| Where is the implementation? | [lib.blood](lib.blood). |
+| Is this production-ready? | No. Application-level string checks only; not confinement, symlink resolution, DNS resolution or network enforcement. Use OS isolation and separately verify resolved IP addresses. |
+
+## Reference
+
+- [Extended usage guide](GUIDE.md)
+- [Agent instructions](skills/blood-sandbox/SKILL.md)
+- [Machine-readable index](llms.txt)
+- [Security policy](SECURITY.md)
+- [Upstream Blood](https://github.com/anomalyco/blood)
+- [Support the maintainer](https://github.com/sponsors/CodesbyFebin)
+
+MIT license; upstream vendored components keep their original notices.
+
+## Related projects
+
+- [Blood Programming Language community](https://github.com/blood-programming-language)
+- [Documentation](https://blood-programming-language.github.io/libraries/blood-sandbox/)
+- [blood-mcp](https://github.com/blood-programming-language/blood-mcp)
+- [blood-python](https://github.com/blood-programming-language/blood-python)
+
+## Blood toolchain
+
+Manifest: [package.blood](package.blood). Check with Blood 0.0.28: `blood check && blood test && blood lint`. The pinned shared CI also checks the build.
+[example.blood](example.blood) is a small Blood-domain example, not a native rewrite of the host-language tool.
+
+## Manifest
+
+```blood
+Package {
+    name: "blood_sandbox"
+    version: "0.2.1"
+    entry: "blood_sandbox.main"
+    caps: []
+    toolchain: "0.0.28"
 }
-
-test "accepts plain relative paths" {
-    assert is_safe_relative("data/config.json")
-    assert is_safe_relative("notes..txt")
-}
-
-test "rejects escapes and ambiguous segments" {
-    assert !is_safe_relative("")
-    assert !is_safe_relative("../secret")
-    assert !is_safe_relative("a/../../b")
-    assert !is_safe_relative("/etc/passwd")
-    assert !is_safe_relative("C:/x")
-    assert !is_safe_relative("a//b")
-    assert !is_safe_relative("./file")
-    assert !is_safe_relative("a\\b")
-}
+```

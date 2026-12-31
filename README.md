@@ -1,13 +1,13 @@
-# blood-sandbox — Blood capability-path validation examples
+# blood-sandbox — Blood lexical filesystem and DNS endpoint capability policy helpers
 
-**Blood capability-path validation examples.** Independent community project maintained by [@CodesbyFebin](https://github.com/CodesbyFebin). Part of the [Blood Programming Language organization](https://github.com/blood-programming-language), not an official upstream project.
+**Blood lexical filesystem and DNS endpoint capability policy helpers.** Independent community project maintained by [@CodesbyFebin](https://github.com/CodesbyFebin). Part of the [Blood Programming Language organization](https://github.com/blood-programming-language), not an official upstream project.
 
-Status: experimental local v0.2.0 upgrade candidate. Blood-native code targets compiler 0.0.28. GitHub publication and remote CI are separate gates.
+Status: experimental community project; Blood compiler 0.0.28. This v0.2.1 change is a review candidate until merged and CI passes.
 
 ## Verify
 
 ```sh
-blood check && blood test && blood lint
+blood check && blood test && blood lint && blood build
 ```
 
 
@@ -16,9 +16,9 @@ blood check && blood test && blood lint
 
 | Question | Answer |
 |---|---|
-| What does this project do? | Blood capability-path validation examples. |
+| What does this project do? | Blood lexical filesystem and DNS endpoint capability policy helpers. |
 | Where is the implementation? | [lib.blood](lib.blood). |
-| Is this production-ready? | No. String checks only; no symlink or kernel isolation. Use OS sandboxing for untrusted code. |
+| Is this production-ready? | No. Application-level string checks only; not confinement, symlink resolution, DNS resolution or network enforcement. Use OS isolation and separately verify resolved IP addresses. |
 
 ## Reference
 
@@ -30,3 +30,15 @@ blood check && blood test && blood lint
 - [Support the maintainer](https://github.com/sponsors/CodesbyFebin)
 
 MIT license; upstream vendored components keep their original notices.
+
+## Related projects
+
+- [Blood Programming Language community](https://github.com/blood-programming-language)
+- [Documentation](https://blood-programming-language.github.io/libraries-blood-sandbox.html)
+- [blood-mcp](https://github.com/blood-programming-language/blood-mcp)
+- [blood-python](https://github.com/blood-programming-language/blood-python)
+
+## Blood toolchain
+
+Manifest: [package.blood](package.blood). Check with Blood 0.0.28: `blood check && blood test && blood lint`. The pinned shared CI also checks the build.
+[example.blood](example.blood) is a small Blood-domain example, not a native rewrite of the host-language tool.

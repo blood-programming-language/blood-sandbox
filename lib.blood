@@ -5,6 +5,10 @@ pub fn is_safe_relative(path: str) -> bool {
     if path.is_empty() || path.starts_with("/") || path.contains("\\") || path.contains(":") {
         return false
     }
+    for i in 0..path.len() {
+        let b = path.byte(i)
+        if b < 32 || b == 127 { return false }
+    }
     for part in path.split("/") {
         if part.is_empty() || part == "." || part == ".." { return false }
     }
@@ -23,6 +27,46 @@ test "rejects escapes and ambiguous segments" {
     assert !is_safe_relative("/etc/passwd")
     assert !is_safe_relative("C:/x")
     assert !is_safe_relative("a//b")
+    assert !is_safe_relative("a\nb")
     assert !is_safe_relative("./file")
     assert !is_safe_relative("a\\b")
+}
+
+/// Exact lowercase DNS host and port policy; does not resolve or connect.
+/// Callers must separately enforce a resolved-address policy before connecting.
+pub fn allowed_endpoint(host: str, port: u16, allowed_host: str, allowed_port: u16) -> bool {
+    if host.is_empty() || host.len() > 253 || port == 0 || port != allowed_port || host != allowed_host {
+        return false
+    }
+    for label in host.split(".") {
+        if label.is_empty() || label.len() > 63 || label.starts_with("-") || label.ends_with("-") {
+            return false
+        }
+        for i in 0..label.len() {
+            let c = label.byte(i)
+            if !((c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 45) { return false }
+        }
+    }
+    host.contains(".") && host.byte(0) >= 97 && host.byte(0) <= 122
+}
+
+test "endpoint is exact and rejects ambiguous input" {
+    assert allowed_endpoint("api.example.com", 443, "api.example.com", 443)
+    assert !allowed_endpoint("api.example.com", 80, "api.example.com", 443)
+    assert !allowed_endpoint("api.example.com.evil", 443, "api.example.com", 443)
+    assert !allowed_endpoint("api.example.com.", 443, "api.example.com.", 443)
+    assert !allowed_endpoint("https://api.example.com", 443, "https://api.example.com", 443)
+    assert !allowed_endpoint("127.0.0.1", 443, "127.0.0.1", 443)
+    assert !allowed_endpoint("api..example.com", 443, "api..example.com", 443)
+}
+
+test "path traversal property across segments" {
+    for prefix in ["a", "a/b", "data", "space name"] {
+        for suffix in ["file", "file.txt", "notes..txt"] {
+            assert is_safe_relative("$prefix/$suffix")
+            assert !is_safe_relative("$prefix/../$suffix")
+            assert !is_safe_relative("$prefix//$suffix")
+            assert !is_safe_relative("/$prefix/$suffix")
+        }
+    }
 }

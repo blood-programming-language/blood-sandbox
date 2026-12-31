@@ -1,0 +1,12 @@
+# blood-sandbox
+
+> Blood capability-path validation examples. Independent community local candidate, not released.
+
+## Reference
+- [README](README.md)
+- [Implementation](lib.blood)
+- [Agent skill](skills/blood-sandbox/SKILL.md)
+- [Security](SECURITY.md)
+
+## Scope
+String checks only; no symlink or kernel isolation. Use OS sandboxing for untrusted code.
